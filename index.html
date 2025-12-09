@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Contador React</title>
+
+  <!--
+    CARGA DE REACT Y REACT-DOM (VERSIÓN DESARROLLO)
+    - Estas URLs de unpkg sirven los builds de desarrollo (no minificados) con advertencias útiles.
+    - Para producción, usa los builds "production.min.js" y empaqueta/transpila con tu tooling.
+    - El atributo crossorigin habilita mejores mensajes de error en consola (mapas de origen).
+  -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+
+  <!--
+    BABEL EN EL NAVEGADOR:
+    - Permite escribir JSX directamente en el navegador usando <script type="text/babel">.
+    - Úsalo SOLO para demos/learning. En proyectos reales, transpila previamente con Babel/Vite/Webpack.
+  -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+  <!--
+    PUNTO DE MONTAJE:
+    - React no reemplaza todo el HTML por defecto: necesita un "contenedor" donde renderizar.
+    - Aquí, el div#root es el lugar donde React insertará su árbol UI.
+  -->
+  <div id="root"></div>
+
+  <!--
+    TIPO "text/babel":
+    - Indica a Babel que debe transpilar el contenido (JSX → JS) antes de ejecutarlo.
+  -->
+  <script type="text/babel">
+    /*
+      EXTRACCIÓN DE HOOKS:
+      - useState es un Hook que permite a los componentes funcionales tener "estado".
+      - Los Hooks deben llamarse SIEMPRE en el nivel superior del componente,
+        nunca dentro de condicionales/bucles/funciones internas, para preservar el orden de llamadas.
+    */
+    const { useState } = React;
+
+    /*
+      COMPONENTE FUNCIONAL App:
+      - En React, un componente es una función que recibe props y devuelve JSX.
+      - Cada render de App es "puro": se calcula salida a partir de props/estado actuales.
+    */
+    function App() {
+      /*
+        DECLARACIÓN DE ESTADO:
+        - contador: valor actual del estado (número).
+        - setContador: función para solicitar a React un nuevo valor de 'contador'.
+        - useState(0) → estado inicial en 0.
+        NOTA SOBRE INMUTABILIDAD:
+        - No se "modifica" el estado, se "reemplaza" con un nuevo valor (concepto de inmutabilidad).
+      */
+      const [contador, setContador] = useState(0);
+
+      /*
+        GESTIÓN DE EVENTO onClick:
+        - React usa un sistema de eventos sintéticos (SyntheticEvent) por compatibilidad entre navegadores.
+        - Aquí pasamos una función flecha que, cuando se dispare el click, actualizará el estado.
+
+        BUENA PRÁCTICA: ACTUALIZADOR FUNCIONAL
+        - Usamos setContador(c => c + 1) en lugar de setContador(contador + 1).
+        - Ventajas:
+          * Evita problemas con "cierres obsoletos" (stale closures) en renders concurrentes/batched.
+          * Garantiza que se base en el valor más reciente del estado, incluso si hay múltiples updates en cola.
+      */
+      const manejarClick = () => {
+        setContador(c => c + 1);
+      };
+
+      /*
+        RETORNO DE JSX:
+        - JSX es azúcar sintáctico para React.createElement(...).
+        - React construye un "árbol virtual" (Virtual DOM) y decide qué cambiar en el DOM real (reconciliación).
+        ACCESIBILIDAD (a11y):
+        - El botón nativo ya es accesible por defecto (activable con teclado, foco, roles correctos).
+      */
+      return (
+        <div>
+          {/* Título descriptivo de la pantalla */}
+          <h1>Contador (React)</h1>
+
+          {/* Estado "renderizado": el UI SIEMPRE deriva del estado actual */}
+          <p>Has hecho clic {contador} veces</p>
+
+          {/* Evento: al pulsar, pedimos a React que incremente el estado */}
+          <button onClick={manejarClick}>
+            Haz clic
+          </button>
+        </div>
+      );
+    }
+
+    /*
+      CREACIÓN DEL ROOT EN REACT 18:
+      - createRoot habilita el nuevo modelo de rendering concurrente (cuando se usa).
+      - Es la forma recomendada en React 18+ (en lugar de ReactDOM.render).
+    */
+    const rootElement = document.getElementById("root");
+    const root = ReactDOM.createRoot(rootElement);
+
+    /*
+      RENDER DEL ÁRBOL:
+      - root.render(<App />) monta el componente App dentro de #root.
+      - Cada llamada a setContador provocará un re-render de App (solo el mínimo cambia en el DOM real).
+    */
+    root.render(<App />);
+  </script>
+</body>
+</html>
+
